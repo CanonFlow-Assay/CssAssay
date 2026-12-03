@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+    <meta name="description" content="Check modern CSS, browser targets, and fallbacks with the CssAssay Rust engine.">
+    <title>CssAssay Playground</title>
+    <link rel="stylesheet" href="./styles.css">
+    <script type="module" src="./app.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to playground</a>
+    <header class="site-header">
+      <div class="site-width header-inner">
+        <span class="wordmark">CssAssay</span>
+        <nav aria-label="Playground">
+          <a href="#rules">Rules</a>
+          <a href="https://github.com/CanonFlow-Assay/CssAssay">Source and CLI</a>
+        </nav>
+      </div>
+    </header>
+    <main id="main" class="site-width">
+      <div class="intro">
+        <h1>Check your CSS</h1>
+        <p>Find obsolete syntax, browser support gaps, and layout risks. Your CSS runs through the Rust checker in this browser.</p>
+      </div>
+      <noscript><p>Enable JavaScript to load the WebAssembly checker.</p></noscript>
+      <div class="workspace">
+        <section class="panel input-panel" aria-labelledby="editor-heading">
+          <div class="panel-heading">
+            <h2 id="editor-heading">Stylesheet</h2>
+            <button id="run" type="button" disabled>Run check</button>
+          </div>
+          <div class="options">
+            <label for="example">Example
+              <select id="example">
+                <option value="modern">Modern card grid</option>
+                <option value="legacy">Legacy columns</option>
+                <option value="fallback">Supported fallback</option>
+                <option value="guard">Missing fallback</option>
+                <option value="invalid">Invalid declaration</option>
+                <option value="custom" disabled>Custom CSS</option>
+              </select>
+            </label>
+            <label for="profile">Policy
+              <select id="profile">
+                <option value="modern">Modern</option>
+                <option value="audit">Migration audit</option>
+              </select>
+            </label>
+            <label for="target">Browser target
+              <select id="target">
+                <option value="">Baseline widely available</option>
+                <option value="safari=15.4">Safari 15.4 and later</option>
+                <option value="safari=17">Safari 17 and later</option>
+                <option value="firefox=115">Firefox 115 and later</option>
+                <option value="chrome=109">Chrome 109 and later</option>
+              </select>
+            </label>
+          </div>
+          <label class="editor-label" for="source">CSS source</label>
+          <textarea id="source" rows="15" maxlength="131072" spellcheck="false" autocapitalize="off" autocomplete="off" aria-describedby="editor-help"></textarea>
+          <p class="small editor-help" id="editor-help">Paste CSS or edit an example. Run the check with the button or Ctrl+Enter on Windows and Linux or Command+Enter on macOS.</p>
+        </section>
+        <section class="panel results-panel" aria-labelledby="results-heading">
+          <div class="panel-heading results-heading">
+            <h2 id="results-heading">Result</h2>
+            <button id="download" class="download" type="button" disabled>Download JSON</button>
+          </div>
+          <output id="status" class="run-summary">Loading the checker.</output>
+          <ol id="findings" class="findings" aria-label="Findings"></ol>
+          <details id="receipt" class="receipt" hidden>
+            <summary>View JSON receipt</summary>
+            <pre id="receipt-text" tabindex="0" aria-label="JSON receipt"></pre>
+          </details>
+        </section>
+      </div>
+      <section class="rules-section" id="rules" aria-labelledby="rules-heading">
+        <h2 id="rules-heading">Rule catalogue</h2>
+        <p>Modern mode blocks targeted violations. Migration audit shows retired syntax and browser target violations as warnings.</p>
+        <div id="catalogue" class="catalogue"></div>
+      </section>
+    </main>
+    <footer class="site-footer">
+      <div class="site-width footer-inner">
+        <span>CssAssay · CanonFlow</span>
+        <a href="https://github.com/CanonFlow-Assay/CssAssay#evidence-and-limits">What a result covers</a>
+      </div>
+    </footer>
+  </body>
+</html>
