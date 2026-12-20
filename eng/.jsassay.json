@@ -1,0 +1,7 @@
+{
+  "schemaVersion": "js-assay-policy/0.1",
+  "domainFiles": ["wp5-receipt-contract.mjs"],
+  "boundaryFiles": ["wp5-core-adapters.mjs"],
+  "evidenceFiles": ["qualify-wp5.sh", "wp5-bash-assay.json"],
+  "requiredCommands": [["node", "--check", "wp5-core-adapters.mjs"]]
+}

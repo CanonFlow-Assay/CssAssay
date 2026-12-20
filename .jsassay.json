@@ -1,0 +1,13 @@
+{
+  "schemaVersion": "js-assay-policy/0.1",
+  "domainFiles": ["eng/wp5-receipt-contract.mjs", "eng/wp6-contract.mjs"],
+  "boundaryFiles": ["eng/wp6-browser.mjs", "eng/wp6-zoom/zoom.js", "eng/wp7-distribution.mjs", "eng/wp7-package.mjs", "playground/app.js"],
+  "evidenceFiles": ["playground/index.html", "playground/styles.css", "eng/wp6-zoom/manifest.json", "eng/qualify-wp6.sh", "eng/wp6-bash-assay.json", "eng/qualify-wp7.sh", "eng/wp7-bash-assay.json", "eng/wp7-provenance.jq", "eng/wp7-provenance-check.jq", "eng/wp7-summary.jq"],
+  "requiredCommands": [
+    ["node", "--check", "playground/app.js"],
+    ["node", "--check", "eng/wp6-browser.mjs"],
+    ["node", "--check", "eng/wp6-zoom/zoom.js"],
+    ["node", "--check", "eng/wp7-distribution.mjs"],
+    ["node", "--check", "eng/wp7-package.mjs"]
+  ]
+}

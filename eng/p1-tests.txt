@@ -1,0 +1,1 @@
+cli_broken_diagnostic_pipe_preserves_the_exit_code

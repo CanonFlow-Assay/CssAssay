@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "profile": "bash-automation",
+  "sources": ["qualify-wp7.sh"],
+  "testInputs": ["wp7-distribution.mjs", "wp7-package.mjs", "wp6-contract.mjs", "wp5-receipt-contract.mjs", "wp7-provenance.jq", "wp7-provenance-check.jq", "wp7-summary.jq"],
+  "requiredCommands": [
+    ["bash", "-n", "qualify-wp7.sh"],
+    ["shellcheck", "qualify-wp7.sh"],
+    ["node", "--check", "wp7-distribution.mjs"],
+    ["node", "--check", "wp7-package.mjs"]
+  ]
+}

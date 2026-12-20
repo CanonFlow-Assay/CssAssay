@@ -6,6 +6,8 @@ use crate::Severity;
 
 pub(super) const DATA: &str = include_str!("../data/browser-support.json");
 pub(super) const DATA_ID: &str = "web-features@3.49.0/cssassay-1";
+pub(super) const DATA_SHA256: &str =
+    "803bb61d6468418bcc1622f0783bad7c5fc9b3d5adfe560815edbc4709e65aed";
 const BASELINE_DATE: &str = "2026-11-14";
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize)]
@@ -139,6 +141,17 @@ pub(super) struct Feature {
 }
 
 pub(super) type Features = BTreeMap<String, Feature>;
+
+pub(super) fn load_features(observed_sha256: &str) -> Result<Features, String> {
+    let features = serde_json::from_str(DATA)
+        .map_err(|error| format!("Invalid embedded compatibility data: {error}"))?;
+    if observed_sha256 != DATA_SHA256 {
+        return Err(format!(
+            "Embedded compatibility data does not match {DATA_ID}."
+        ));
+    }
+    Ok(features)
+}
 
 pub(super) enum Support {
     Supported,

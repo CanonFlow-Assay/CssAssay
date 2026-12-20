@@ -95,7 +95,7 @@ pub struct Receipt<'a> {
 
 /// Evaluate the supplied bytes and retain scope gaps reported by the caller.
 pub fn check<'a>(
-    mut sources: Vec<Source<'_>>,
+    sources: Vec<Source<'_>>,
     policy: &'a Policy,
     missing_evidence: Vec<MissingEvidence>,
 ) -> Receipt<'a> {
@@ -113,16 +113,14 @@ pub fn check<'a>(
         missing_evidence,
         tool_error: None,
     };
-    let data = match serde_json::from_str(policy::DATA) {
+    let data = match policy::load_features(&receipt.compatibility_sha256) {
         Ok(data) => data,
         Err(error) => {
-            receipt.verdict = Verdict::ToolFailure;
-            receipt.tool_error = Some(format!("Invalid embedded compatibility data: {error}"));
-            return receipt;
+            receipt.tool_error = Some(error);
+            return receipt.finish();
         }
     };
 
-    sources.sort_unstable_by(|a, b| a.path.cmp(b.path));
     for source in sources {
         if source.css.len() > MAX_SOURCE_BYTES {
             receipt.missing_evidence.push(MissingEvidence {
@@ -149,23 +147,30 @@ pub fn check<'a>(
             reason: "Specify at least one readable stylesheet.".into(),
         });
     }
-    receipt.findings.sort_by(|a, b| {
-        (&a.path, a.location, a.rule, &a.message).cmp(&(&b.path, b.location, b.rule, &b.message))
-    });
-    receipt.missing_evidence.sort_unstable();
-    receipt.missing_evidence.dedup();
-    receipt.verdict = if receipt
-        .findings
-        .iter()
-        .any(|f| f.severity == Severity::Error)
-    {
-        Verdict::Fail
-    } else if receipt.missing_evidence.is_empty() {
-        Verdict::Pass
-    } else {
-        Verdict::Inconclusive
-    };
-    receipt
+    receipt.finish()
+}
+
+impl Receipt<'_> {
+    fn finish(mut self) -> Self {
+        self.sources
+            .sort_unstable_by(|a, b| (&a.path, &a.sha256).cmp(&(&b.path, &b.sha256)));
+        self.findings.sort_by(|a, b| {
+            (&a.path, a.location, a.rule, &a.message)
+                .cmp(&(&b.path, b.location, b.rule, &b.message))
+        });
+        self.missing_evidence.sort_unstable();
+        self.missing_evidence.dedup();
+        self.verdict = if self.tool_error.is_some() {
+            Verdict::ToolFailure
+        } else if self.findings.iter().any(|f| f.severity == Severity::Error) {
+            Verdict::Fail
+        } else if self.missing_evidence.is_empty() {
+            Verdict::Pass
+        } else {
+            Verdict::Inconclusive
+        };
+        self
+    }
 }
 
 fn digest(bytes: &[u8]) -> String {

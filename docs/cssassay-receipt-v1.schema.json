@@ -1,0 +1,150 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CssAssay 0.1.0 check receipt",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion", "producer", "producerVersion", "ruleset",
+    "compatibilityData", "compatibilitySha256", "policy", "verdict",
+    "sources", "findings", "missingEvidence", "toolError"
+  ],
+  "properties": {
+    "schemaVersion": { "const": "cssassay-receipt/1" },
+    "producer": { "const": "CssAssay" },
+    "producerVersion": { "const": "0.1.0" },
+    "ruleset": { "const": "modern-css/1" },
+    "compatibilityData": { "const": "web-features@3.49.0/cssassay-1" },
+    "compatibilitySha256": { "$ref": "#/$defs/digest" },
+    "policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["profile", "target"],
+      "properties": {
+        "profile": { "enum": ["modern", "audit"] },
+        "target": { "oneOf": [{ "$ref": "#/$defs/baseline" }, { "$ref": "#/$defs/browsers" }] }
+      }
+    },
+    "verdict": { "enum": ["Pass", "Fail", "Inconclusive", "ToolFailure"] },
+    "sources": { "type": "array", "items": { "$ref": "#/$defs/source" } },
+    "findings": { "type": "array", "items": { "$ref": "#/$defs/finding" } },
+    "missingEvidence": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/gap" } },
+    "toolError": { "type": ["null", "string"], "minLength": 1 }
+  },
+  "if": { "properties": { "verdict": { "const": "ToolFailure" } } },
+  "then": {
+    "properties": {
+      "toolError": { "type": "string" },
+      "sources": { "maxItems": 0 },
+      "findings": { "maxItems": 0 }
+    }
+  },
+  "else": {
+    "properties": {
+      "toolError": { "type": "null" },
+      "compatibilitySha256": { "const": "803bb61d6468418bcc1622f0783bad7c5fc9b3d5adfe560815edbc4709e65aed" }
+    },
+    "oneOf": [
+      {
+        "properties": {
+          "verdict": { "const": "Pass" },
+          "sources": { "minItems": 1 },
+          "findings": { "not": { "$ref": "#/$defs/hasError" } },
+          "missingEvidence": { "maxItems": 0 }
+        }
+      },
+      {
+        "properties": {
+          "verdict": { "const": "Fail" },
+          "sources": { "minItems": 1 },
+          "findings": { "$ref": "#/$defs/hasError" }
+        }
+      },
+      {
+        "properties": {
+          "verdict": { "const": "Inconclusive" },
+          "findings": { "not": { "$ref": "#/$defs/hasError" } },
+          "missingEvidence": { "minItems": 1 }
+        }
+      }
+    ]
+  },
+  "$defs": {
+    "digest": { "type": "string", "pattern": "^[0-9a-f]{64}$", "maxLength": 64 },
+    "hasError": { "contains": { "properties": { "severity": { "const": "error" } } } },
+    "baseline": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "as_of"],
+      "properties": {
+        "kind": { "const": "baselineWidelyAvailable" },
+        "as_of": { "const": "2026-11-14" }
+      }
+    },
+    "browsers": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "versions"],
+      "properties": {
+        "kind": { "const": "browserVersions" },
+        "versions": {
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": { "enum": ["chrome", "chrome_android", "edge", "firefox", "firefox_android", "safari", "safari_ios"] },
+          "additionalProperties": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 3,
+            "prefixItems": [{ "type": "integer", "minimum": 1, "maximum": 65535 }],
+            "items": { "type": "integer", "minimum": 0, "maximum": 65535 }
+          }
+        }
+      }
+    },
+    "location": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["line", "column"],
+      "properties": {
+        "line": { "type": "integer", "minimum": 1 },
+        "column": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "bytes", "sha256", "declarations"],
+      "properties": {
+        "path": { "type": "string" },
+        "bytes": { "type": "integer", "minimum": 0, "maximum": 524288 },
+        "sha256": { "$ref": "#/$defs/digest" },
+        "declarations": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "finding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "location", "rule", "severity", "message"],
+      "properties": {
+        "path": { "type": "string" },
+        "location": { "$ref": "#/$defs/location" },
+        "rule": { "enum": [
+          "legacy-browser-syntax", "invalid-css", "import-position", "browser-target", "fallback",
+          "logical-edges", "float-columns", "box-sizing", "fixed-height-clipping",
+          "viewport-height", "viewport-font-size", "visual-order", "shorthand-reset"
+        ] },
+        "severity": { "enum": ["error", "warning"] },
+        "message": { "type": "string", "minLength": 1 }
+      }
+    },
+    "gap": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "location", "reason"],
+      "properties": {
+        "path": { "type": "string" },
+        "location": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/location" }] },
+        "reason": { "type": "string", "minLength": 1 }
+      }
+    }
+  }
+}

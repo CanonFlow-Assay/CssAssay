@@ -1,0 +1,58 @@
+.a {
+  display: -ms-grid;
+}
+
+.b {
+  display: gird;
+}
+
+@scope (.c) {
+  .c {
+    color: red;
+  }
+}
+
+@supports (color: color-mix(in srgb, red, white)) {
+  .d {
+    color: color-mix(in srgb, red, white);
+  }
+}
+
+.logical {
+  margin-left: 1rem;
+}
+
+.float {
+  float: left;
+  width: 50%;
+}
+
+.box {
+  box-sizing: content-box;
+  width: 20rem;
+  padding: 1rem;
+}
+
+.clip {
+  height: 10rem;
+  overflow: hidden;
+}
+
+.viewport {
+  height: 100vh;
+}
+
+.type {
+  font-size: 4vw;
+}
+
+.order {
+  order: 1;
+}
+
+.shorthand {
+  background-color: red;
+  background: blue;
+}
+
+@import "late.css";

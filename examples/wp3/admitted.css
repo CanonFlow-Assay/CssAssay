@@ -1,0 +1,62 @@
+@import "early.css";
+
+.a {
+  display: grid;
+}
+
+.b {
+  display: block;
+}
+
+@layer base {
+  .c {
+    color: red;
+  }
+}
+
+.d {
+  color: #123;
+}
+
+@supports (color: color-mix(in srgb, red, white)) {
+  .d {
+    color: color-mix(in srgb, red, white);
+  }
+}
+
+.logical {
+  margin-inline-start: 1rem;
+}
+
+.float {
+  display: grid;
+  width: 50%;
+}
+
+.box {
+  box-sizing: border-box;
+  width: 20rem;
+  padding: 1rem;
+}
+
+.clip {
+  min-height: 10rem;
+  overflow: visible;
+}
+
+.viewport {
+  height: 100%;
+}
+
+.type {
+  font-size: clamp(1rem, 2vw, 2rem);
+}
+
+.order {
+  order: 0;
+}
+
+.shorthand {
+  background: blue;
+  background-color: red;
+}

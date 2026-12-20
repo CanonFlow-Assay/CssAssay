@@ -1,0 +1,217 @@
+{
+  "schemaVersion": "cssassay-owner-evidence/1",
+  "candidate": "53caa046406c9713cd6e88f69852284036604381",
+  "tree": "e355ea703f47ec5fd323f20f62f24b8f8c62fa4c",
+  "packages": [
+    {
+      "package": "WP0",
+      "pr": 1,
+      "revision": "b3b282ced2ee083a68335c1dae4ff3748b1b47a6",
+      "tree": "f744a12c1619739e6c8c0393e8387dca264a8404",
+      "author": "Codex",
+      "reviewer": "Kimi",
+      "evidence": [
+        {
+          "scope": "combined",
+          "location": "private-forgejo",
+          "sha256": "d25c658400b0f4b23b148fc9f3b743160cde130298aa5eba3956c55337f9198a"
+        }
+      ],
+      "integration": "WP2"
+    },
+    {
+      "package": "WP1",
+      "pr": 2,
+      "revision": "9ed1bfbd0633bff43b277539af296c53b96b0935",
+      "tree": "973e16b4c675935b310f826bc0fa053b732460bd",
+      "author": "Codex",
+      "reviewer": "Kimi",
+      "evidence": [
+        {
+          "scope": "author",
+          "location": "private-forgejo",
+          "sha256": "bc2a100ae09b3ceea587c14b9cddd8d09ff4e0716cc499fe9c417d836705894b"
+        },
+        {
+          "scope": "review",
+          "location": "private-forgejo",
+          "sha256": "059407f1ee1a4098e59e26fd0a5da2d85018679d296f7c6f2c123493ba5f7336"
+        }
+      ],
+      "integration": "WP2"
+    },
+    {
+      "package": "WP2",
+      "pr": 3,
+      "revision": "0fc2f5c28291bd568790e085d6de623fff9f8564",
+      "tree": "635c311d4f61ab86f79a28fed0252089187ef503",
+      "author": "Codex",
+      "reviewer": "Kimi",
+      "evidence": [
+        {
+          "scope": "combined",
+          "location": "private-forgejo",
+          "sha256": "178cdddfa60f94189a2f013fdbfe10fbcecdff8239d2e1187f96a87a9e08fb2f"
+        },
+        {
+          "scope": "integration",
+          "location": "private-forgejo",
+          "sha256": "0a7fb5ce0b55cbef3c1f31cfb4c255d6f198661d9bde17e4a69fa69399d3854f"
+        }
+      ],
+      "integration": "WP2"
+    },
+    {
+      "package": "WP3",
+      "pr": 4,
+      "revision": "0f5e9ddbd1ebdc764d4bb1eaa1ea31296d322db8",
+      "tree": "f3dd5069e82f7ab67169e55ad81b08bfbe2a90aa",
+      "author": "Kimi",
+      "reviewer": "Codex",
+      "evidence": [
+        {
+          "scope": "author",
+          "location": "private-forgejo",
+          "sha256": "6120e8c7262c1c7a49aa6471cb019901fd3d5ce3e0f23f1cdd2d4d1b290043ad"
+        },
+        {
+          "scope": "review",
+          "location": "private-forgejo",
+          "sha256": "f293751d6f775b13ff3122120efcf95cfd1fdf3c4d26e125dc7b230eef00323a"
+        },
+        {
+          "scope": "integration",
+          "location": "private-forgejo",
+          "sha256": "9b54bd856e7fece3995dd02796d01b911ad36da362f0c3eee543a66f4035a815"
+        }
+      ],
+      "integration": "WP3"
+    },
+    {
+      "package": "WP4",
+      "pr": 5,
+      "revision": "ef9edbb4aa77b1096f55d2efef2928d2fec201ea",
+      "tree": "37232058874369ce946d435c9939ecd1a99b8c27",
+      "author": "Codex",
+      "reviewer": "Kimi",
+      "evidence": [
+        {
+          "scope": "combined",
+          "location": "inputs/wp4-combined.tar.gz",
+          "sha256": "75fe9051b815d81b36c74186e21be835b02d7172d7a4b762347cd18b69735445"
+        },
+        {
+          "scope": "integration",
+          "location": "private-forgejo",
+          "sha256": "d67d2ff769e197d3c12877489081f7ea13ea95226bd9978ca40b09b953e7f1fa"
+        }
+      ],
+      "integration": "WP4"
+    },
+    {
+      "package": "WP5",
+      "pr": 6,
+      "revision": "0788f427fe679bbc8dbc143b1fa0229c3150e012",
+      "tree": "760990c82c02d791684dca73c06d3229c45415dd",
+      "author": "Kimi",
+      "reviewer": "Codex",
+      "evidence": [
+        {
+          "scope": "combined",
+          "location": "private-forgejo",
+          "sha256": "8551c78a9a472ca6e279c89634511de9d9e513706b9fe22575011e459827f1dd"
+        },
+        {
+          "scope": "integration",
+          "location": "private-forgejo",
+          "sha256": "f5ec24e9560d274ed571fef1e0ac20e1c60c712347c15bddc8b3edec7b29f996"
+        }
+      ],
+      "integration": "WP5"
+    },
+    {
+      "package": "WP6",
+      "pr": 7,
+      "revision": "a474750725dd61a15c7ec85f16b0375cd2337990",
+      "tree": "e0ffd2705d47bb3ffb4d4f9d39f57e7d341d14ec",
+      "author": "Codex",
+      "reviewer": "Kimi",
+      "evidence": [
+        {
+          "scope": "combined",
+          "location": "private-forgejo",
+          "sha256": "99d5bb9b535b6e892fe0f98aaa58bd3e8d4f42e70c201a40defed7284317cbc6"
+        },
+        {
+          "scope": "integration",
+          "location": "private-forgejo",
+          "sha256": "30eee5816a964d700509bfe7a3505b77929da35477d6491dd57ae5826bf34b0a"
+        }
+      ],
+      "integration": "WP6"
+    },
+    {
+      "package": "WP7",
+      "pr": 8,
+      "revision": "53caa046406c9713cd6e88f69852284036604381",
+      "tree": "e355ea703f47ec5fd323f20f62f24b8f8c62fa4c",
+      "author": "Kimi",
+      "reviewer": "Codex",
+      "evidence": [
+        {
+          "scope": "combined",
+          "location": "private-forgejo",
+          "sha256": "6824d83828c98187d5edbe528f0f0ccfa3ad50e02443f26e036123952e4842c5"
+        },
+        {
+          "scope": "integration",
+          "location": "private-forgejo",
+          "sha256": "de30681e644d405a793dbe63ca3bc2df99069854935e05b7f75a2c295495d64b"
+        }
+      ],
+      "integration": "WP7"
+    }
+  ],
+  "rustAssay": [
+    {
+      "root": "crates/core/src",
+      "verdict": "Pass",
+      "exit": 0,
+      "files": 5,
+      "packages": 22,
+      "findings": 0,
+      "missing": 0,
+      "receiptSha256": "7a99a88a13a504d66fd25d6b0acf9794ab6346931effd048007c1dd35e218cc4"
+    },
+    {
+      "root": "crates/cli/src",
+      "verdict": "Fail",
+      "exit": 1,
+      "files": 2,
+      "packages": 38,
+      "findings": 15,
+      "missing": 1,
+      "receiptSha256": "a01beeabe173e379f08423d525c17b6154b66119527b4918d9383a55d61b7a27"
+    },
+    {
+      "root": "crates/core/tests",
+      "verdict": "Fail",
+      "exit": 1,
+      "files": 4,
+      "packages": 0,
+      "findings": 37,
+      "missing": 0,
+      "receiptSha256": "7ff2a429625eebe9f411fd9b224f2a7bd5c365aa58c71e66ffb06b5e95165574"
+    },
+    {
+      "root": "crates/web/src",
+      "verdict": "Pass",
+      "exit": 0,
+      "files": 1,
+      "packages": 26,
+      "findings": 0,
+      "missing": 0,
+      "receiptSha256": "37308c2179c3c505aab4b09c675c4069f55292edfe80d8d4cd9ef680a7c70ec9"
+    }
+  ]
+}

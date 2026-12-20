@@ -75,6 +75,7 @@ const target = byId("target");
 const source = byId("source");
 const run = byId("run");
 const status = byId("status");
+const scope = byId("scope");
 const findings = byId("findings");
 const receipt = byId("receipt");
 const receiptText = byId("receipt-text");
@@ -87,6 +88,7 @@ const levels = { error: "Error", warning: "Warning", missing: "Missing evidence"
 let downloadUrl;
 
 function clearReceipt() {
+  scope.textContent = "";
   findings.replaceChildren();
   receipt.hidden = true;
   receiptText.textContent = "";
@@ -142,30 +144,61 @@ function validLocation(value) {
     && Number.isSafeInteger(value.column) && value.column > 0;
 }
 
-function decodeReceipt(json) {
-  const value = JSON.parse(json);
+function hasText(value) {
+  return typeof value === "string" && value.trim().length > 0;
+}
+
+// Validate the fields used for presentation before enabling a download.
+export function decodeReceipt(json, labels) {
+  let value;
+  try {
+    value = JSON.parse(json);
+  } catch {
+    return null;
+  }
   if (!value || value.schemaVersion !== "cssassay-receipt/1" || !verdicts.has(value.verdict)) return null;
-  const validFinding = (item) => item && typeof item.rule === "string" && typeof item.message === "string"
+  if (value.producer !== "CssAssay" || !hasText(value.ruleset) || !Array.isArray(value.sources)) return null;
+  const validFinding = (item) => item?.path === "playground.css" && labels.has(item.rule) && hasText(item.message)
     && (item.severity === "error" || item.severity === "warning") && validLocation(item.location);
-  const validGap = (item) => item && typeof item.reason === "string"
+  const validGap = (item) => item?.path === "playground.css" && hasText(item.reason)
     && (item.location === null || validLocation(item.location));
   if (!Array.isArray(value.findings) || !value.findings.every(validFinding)) return null;
   if (!Array.isArray(value.missingEvidence) || !value.missingEvidence.every(validGap)) return null;
-  if (value.toolError !== null && typeof value.toolError !== "string") return null;
-  return value;
+  if (value.verdict === "ToolFailure") {
+    return hasText(value.toolError) && !value.sources.length && !value.findings.length ? value : null;
+  }
+  if (value.toolError !== null) return null;
+  if (value.sources.length === 0) {
+    return value.verdict === "Inconclusive" && value.missingEvidence.length && !value.findings.length ? value : null;
+  }
+  const [input] = value.sources;
+  if (value.sources.length !== 1 || input?.path !== "playground.css"
+    || !Number.isSafeInteger(input.bytes) || input.bytes < 0 || input.bytes > 524288) return null;
+  const hasErrors = value.findings.some((item) => item.severity === "error");
+  const expected = hasErrors ? "Fail" : value.missingEvidence.length ? "Inconclusive" : "Pass";
+  return value.verdict === expected ? value : null;
 }
 
-function decodeRules(json) {
-  const value = JSON.parse(json);
-  const validRule = (item) => item && typeof item.id === "string"
-    && typeof item.title === "string" && typeof item.explanation === "string";
-  return Array.isArray(value) && value.every(validRule) ? value : null;
+export function decodeRules(json) {
+  let value;
+  try {
+    value = JSON.parse(json);
+  } catch {
+    return null;
+  }
+  const validRule = (item) => item && hasText(item.id) && hasText(item.title) && hasText(item.explanation);
+  if (!Array.isArray(value) || !value.length || !value.every(validRule)) return null;
+  return new Set(value.map((item) => item.id)).size === value.length ? value : null;
 }
 
 function render(result, json, labels) {
   clearReceipt();
   const errors = result.findings.filter((item) => item.severity === "error").length;
   const warnings = result.findings.length - errors;
+  const [input] = result.sources;
+  scope.textContent = input
+    ? `${input.path} · ${input.bytes} bytes · ${result.ruleset}`
+    : "The checker evaluated no source.";
   showStatus(`${icons[result.verdict]} ${result.verdict} · ${errors} errors · ${warnings} warnings · ${result.missingEvidence.length} evidence gaps`, result.verdict);
   for (const item of result.findings) {
     const title = labels.get(item.rule) ?? item.rule;
@@ -218,7 +251,7 @@ async function start() {
     const check = () => {
       try {
         const json = engine.check_css(source.value, profile.value, target.value);
-        const result = decodeReceipt(json);
+        const result = decodeReceipt(json, labels);
         if (result) {
           render(result, json, labels);
         } else {
@@ -233,8 +266,9 @@ async function start() {
     };
     const invalidate = () => {
       example.value = "custom";
+      if (!status.dataset.verdict) return;
       clearReceipt();
-      showStatus("Run the check to evaluate the current input.");
+      showStatus("Run the check to refresh the result and enable the download.");
     };
     example.addEventListener("change", () => {
       setExample();
@@ -257,7 +291,8 @@ async function start() {
       link.download = "cssassay-receipt.json";
       link.click();
     });
-    run.disabled = false;
+    for (const control of [run, example, profile, target]) control.disabled = false;
+    source.readOnly = false;
     check();
   } catch {
     showStatus("! ToolFailure · The WebAssembly checker could not load. Reload the page to retry.", "ToolFailure");

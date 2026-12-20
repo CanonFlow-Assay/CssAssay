@@ -20,7 +20,7 @@
         </nav>
       </div>
     </header>
-    <main id="main" class="site-width">
+    <main id="main" class="site-width" tabindex="-1">
       <div class="intro">
         <h1>Check your CSS</h1>
         <p>Find obsolete syntax, browser support gaps, and layout risks. Your CSS runs through the Rust checker in this browser.</p>
@@ -34,7 +34,7 @@
           </div>
           <div class="options">
             <label for="example">Example
-              <select id="example">
+              <select id="example" disabled>
                 <option value="modern">Modern card grid</option>
                 <option value="legacy">Legacy columns</option>
                 <option value="fallback">Supported fallback</option>
@@ -44,13 +44,13 @@
               </select>
             </label>
             <label for="profile">Policy
-              <select id="profile">
+              <select id="profile" disabled>
                 <option value="modern">Modern</option>
                 <option value="audit">Migration audit</option>
               </select>
             </label>
             <label for="target">Browser target
-              <select id="target">
+              <select id="target" disabled>
                 <option value="">Baseline widely available</option>
                 <option value="safari=15.4">Safari 15.4 and later</option>
                 <option value="safari=17">Safari 17 and later</option>
@@ -60,19 +60,22 @@
             </label>
           </div>
           <label class="editor-label" for="source">CSS source</label>
-          <textarea id="source" rows="15" maxlength="131072" spellcheck="false" autocapitalize="off" autocomplete="off" aria-describedby="editor-help"></textarea>
-          <p class="small editor-help" id="editor-help">Paste CSS or edit an example. Run the check with the button or Ctrl+Enter on Windows and Linux or Command+Enter on macOS.</p>
+          <textarea id="source" rows="15" maxlength="131072" spellcheck="false" autocapitalize="off" autocomplete="off" aria-describedby="editor-help" readonly></textarea>
+          <p class="small editor-help" id="editor-help">Paste CSS or edit an example. Select Run check or press Ctrl+Enter on Windows and Linux. On macOS, press Command+Enter.</p>
         </section>
         <section class="panel results-panel" aria-labelledby="results-heading">
           <div class="panel-heading results-heading">
             <h2 id="results-heading">Result</h2>
             <button id="download" class="download" type="button" disabled>Download JSON</button>
           </div>
-          <output id="status" class="run-summary">Loading the checker.</output>
+          <output id="status" class="run-summary">Loading the checker. Editing and downloads require the checker.</output>
+          <p id="scope" class="small"></p>
           <ol id="findings" class="findings" aria-label="Findings"></ol>
           <details id="receipt" class="receipt" hidden>
             <summary>View JSON receipt</summary>
-            <pre id="receipt-text" tabindex="0" aria-label="JSON receipt"></pre>
+            <section class="receipt-body" tabindex="0" aria-label="JSON receipt">
+              <pre id="receipt-text"></pre>
+            </section>
           </details>
         </section>
       </div>

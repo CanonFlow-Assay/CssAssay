@@ -1,0 +1,18 @@
+.card {
+  color: #123 !important;
+  color: var(--theme);
+  color: color-mix(in srgb, red, white) !important;
+}
+
+.panel {
+  background-color: #123;
+  background: none;
+  background-color: color-mix(in srgb, red, white);
+}
+
+.title { color: #123; }
+.title { display: block; }
+@supports (color: color-mix(in srgb, red, white)) {
+  .title { color: color-mix(in srgb, red, white); }
+  .other { color: color-mix(in srgb, red, white); }
+}

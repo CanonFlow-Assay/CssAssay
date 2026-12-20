@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "profile": "directional-json",
+  "files": {
+    "base": "base.json",
+    "candidate": "candidate.json",
+    "alias-duplicate": "logs/alias-duplicate.stdout",
+    "link-component": "logs/link-component.stdout",
+    "invalid-and-violation": "logs/invalid-and-violation.stdout",
+    "import-and-link": "logs/import-and-link.stdout",
+    "missing-gap": "logs/missing-gap.stdout",
+    "lost-failure": "logs/lost-failure.stdout",
+    "repeated-gap": "logs/repeated-gap.stdout",
+    "excess-bytes": "logs/excess-bytes.stdout"
+  },
+  "expects": {
+    "format": "json-schema",
+    "contracts": [{
+      "id": "cssassay-scope-wp2",
+      "direction": "producer",
+      "selector": null,
+      "accepted": ["alias-duplicate", "link-component", "invalid-and-violation", "import-and-link"],
+      "rejected": ["missing-gap", "lost-failure", "repeated-gap", "excess-bytes"]
+    }]
+  }
+}

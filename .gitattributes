@@ -1,0 +1,2 @@
+# The receipt binds the exact bytes embedded by include_str! on all platforms.
+crates/core/data/browser-support.json text eol=lf

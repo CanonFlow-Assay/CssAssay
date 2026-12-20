@@ -1,5 +1,5 @@
 use std::{
-    fs,
+    fs, io,
     process::Command,
     time::{SystemTime, UNIX_EPOCH},
 };
@@ -51,4 +51,32 @@ fn cli_catalogue_and_invalid_target_have_distinct_exits() {
         .output()
         .unwrap();
     assert_eq!(invalid.status.code(), Some(64));
+}
+
+#[test]
+fn cli_broken_diagnostic_pipe_preserves_the_exit_code() -> io::Result<()> {
+    let broken_pipe = || -> io::Result<io::PipeWriter> {
+        let (reader, writer) = io::pipe()?;
+        drop(reader);
+        Ok(writer)
+    };
+    let binary = env!("CARGO_BIN_EXE_cssassay");
+    for args in [
+        &["check", ".", "--target", "safari=0", "--json"][..],
+        &["explain", "unknown-rule"],
+    ] {
+        let output = Command::new(binary)
+            .args(args)
+            .stderr(broken_pipe()?)
+            .output()?;
+        assert_eq!(output.status.code(), Some(64), "{args:?}");
+        assert!(output.stdout.is_empty());
+    }
+    let status = Command::new(binary)
+        .arg("doctor")
+        .stdout(broken_pipe()?)
+        .stderr(broken_pipe()?)
+        .status()?;
+    assert_eq!(status.code(), Some(3));
+    Ok(())
 }

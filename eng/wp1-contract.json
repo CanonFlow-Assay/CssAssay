@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "profile": "directional-json",
+  "files": {
+    "base": "base.json",
+    "candidate": "candidate.json",
+    "clean": "logs/clean.stdout",
+    "self-css": "logs/self-css.stdout",
+    "violating": "logs/violating.stdout",
+    "incomplete": "logs/incomplete.stdout",
+    "mixed": "logs/mixed.stdout",
+    "audit": "logs/audit.stdout",
+    "drift": "logs/drift.stdout",
+    "malformed": "logs/malformed.stdout",
+    "wrong-version": "logs/wrong-version.stdout",
+    "wrong-hash": "logs/wrong-hash.stdout",
+    "wrong-date": "logs/wrong-date.stdout",
+    "bad-browser": "logs/bad-browser.stdout",
+    "bad-column": "logs/bad-column.stdout",
+    "pass-with-gap": "logs/pass-with-gap.stdout",
+    "fail-without-error": "logs/fail-without-error.stdout",
+    "hidden-error": "logs/hidden-error.stdout",
+    "inconclusive-without-gap": "logs/inconclusive-without-gap.stdout",
+    "missing-tool-error": "logs/missing-tool-error.stdout"
+  },
+  "expects": {
+    "format": "json-schema",
+    "contracts": [{
+      "id": "cssassay-receipt-v1",
+      "direction": "producer",
+      "selector": null,
+      "accepted": ["clean", "self-css", "violating", "incomplete", "mixed", "audit", "drift", "malformed"],
+      "rejected": [
+        "wrong-version", "wrong-hash", "wrong-date", "bad-browser", "bad-column",
+        "pass-with-gap", "fail-without-error", "hidden-error", "inconclusive-without-gap", "missing-tool-error"
+      ]
+    }]
+  }
+}

@@ -50,10 +50,15 @@ fn main() -> ExitCode {
     match run(arguments.command, &mut output).and_then(|code| output.flush().map(|()| code)) {
         Ok(code) => ExitCode::from(code),
         Err(error) => {
-            eprintln!("CssAssay could not write output: {error}");
+            diagnostic(format_args!("CssAssay could not write output: {error}"));
             ExitCode::from(Verdict::ToolFailure.exit_code())
         }
     }
+}
+
+fn diagnostic(message: std::fmt::Arguments<'_>) {
+    // A broken diagnostic stream must not replace the primary exit code with a panic.
+    let _ = writeln!(io::stderr().lock(), "{message}");
 }
 
 fn run(command: Command, output: &mut impl Write) -> io::Result<u8> {
@@ -68,7 +73,7 @@ fn run(command: Command, output: &mut impl Write) -> io::Result<u8> {
             let policy = match Policy::new(profile, &targets) {
                 Ok(policy) => policy,
                 Err(error) => {
-                    eprintln!("{error}");
+                    diagnostic(format_args!("{error}"));
                     return Ok(64);
                 }
             };
@@ -101,7 +106,9 @@ fn run(command: Command, output: &mut impl Write) -> io::Result<u8> {
                 writeln!(output, "{} — {}\n{}", rule.id, rule.title, rule.explanation)?;
                 Ok(0)
             } else {
-                eprintln!("Unknown rule {rule}. Run cssassay catalog to list rules.");
+                diagnostic(format_args!(
+                    "Unknown rule {rule}. Run cssassay catalog to list rules."
+                ));
                 Ok(64)
             }
         }

@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "profile": "directional-json",
+  "files": {
+    "base": "base.json",
+    "candidate": "candidate.json",
+    "rules-modern": "logs/rules-modern.stdout",
+    "rules-audit": "logs/rules-audit.stdout",
+    "rules-admitted": "logs/rules-admitted.stdout",
+    "pass-with-errors": "logs/wp3-pass-with-errors.stdout",
+    "unknown-rule": "logs/wp3-unknown-rule.stdout",
+    "admitted-without-gap": "logs/wp3-admitted-without-gap.stdout"
+  },
+  "expects": {
+    "format": "json-schema",
+    "contracts": [{
+      "id": "cssassay-rules-wp3",
+      "direction": "producer",
+      "selector": null,
+      "accepted": ["rules-modern", "rules-audit", "rules-admitted"],
+      "rejected": ["pass-with-errors", "unknown-rule", "admitted-without-gap"]
+    }]
+  }
+}

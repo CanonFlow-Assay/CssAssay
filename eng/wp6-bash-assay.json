@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "profile": "bash-automation",
+  "sources": ["qualify-wp0.sh", "qualify-wp6.sh"],
+  "testInputs": ["wp6-browser.mjs", "wp6-contract.mjs", "wp5-receipt-contract.mjs", "wp6-zoom/manifest.json", "wp6-zoom/zoom.js"],
+  "requiredCommands": [
+    ["bash", "-n", "qualify-wp0.sh"],
+    ["bash", "-n", "qualify-wp6.sh"],
+    ["shellcheck", "qualify-wp0.sh", "qualify-wp6.sh"],
+    ["node", "--check", "wp6-browser.mjs"]
+  ]
+}

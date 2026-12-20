@@ -1,4 +1,4 @@
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 use cssparser::Token;
 
@@ -66,18 +66,88 @@ struct Frame<'a, 'css> {
 #[derive(Clone, Copy)]
 struct Guard<'a, 'css> {
     condition: &'css str,
-    earlier_rules: &'a [Item<'css>],
+    earlier_rules: Option<&'a BTreeMap<&'css str, Bases<'a, 'css>>>,
+}
+
+// Keep the last declaration at the strongest priority for each admitted
+// property. Resets participate in the same ordering as literal bases.
+#[derive(Default)]
+struct Bases<'a, 'css>(BTreeMap<&'static str, &'a Declaration<'css>>);
+
+impl<'a, 'css> Bases<'a, 'css> {
+    fn record(&mut self, property: &'static str, declaration: &'a Declaration<'css>) {
+        if declaration.important || !self.0.get(property).is_some_and(|prior| prior.important) {
+            self.0.insert(property, declaration);
+        }
+    }
+
+    fn observe(&mut self, declaration: &'a Declaration<'css>) {
+        const PROPERTIES: &[&str] = &[
+            "display",
+            "color",
+            "background-color",
+            "border-color",
+            "width",
+            "height",
+            "min-width",
+            "min-height",
+            "max-width",
+            "max-height",
+            "content-visibility",
+        ];
+        let name = declaration.name.to_ascii_lowercase();
+        for &property in PROPERTIES {
+            if name == property
+                || name == "all"
+                || shorthand_sets(&name, property)
+                || (property == "border-color" && resets_border_side(&name))
+            {
+                self.record(property, declaration);
+            }
+        }
+    }
+}
+
+fn resets_border_side(name: &str) -> bool {
+    let Some(side) = name.strip_prefix("border-") else {
+        return false;
+    };
+    matches!(
+        side.strip_suffix("-color").unwrap_or(side),
+        "top"
+            | "right"
+            | "bottom"
+            | "left"
+            | "inline"
+            | "inline-start"
+            | "inline-end"
+            | "block"
+            | "block-start"
+            | "block-end"
+    )
 }
 
 impl Scanner<'_> {
-    fn walk(&mut self, items: &[Item<'_>], frame: Frame<'_, '_>) {
+    fn walk<'a, 'css>(
+        &mut self,
+        items: &'a [Item<'css>],
+        frame: Frame<'_, 'css>,
+    ) -> Bases<'a, 'css> {
         let mut can_import = frame.top_level;
-        for (index, item) in items.iter().enumerate() {
-            let earlier = items.get(..index).unwrap_or_default();
+        let mut bases = Bases::default();
+        let mut prior_rules = BTreeMap::new();
+        let collect_rules = frame.guard.is_none()
+            && frame.selector.is_none()
+            && items
+                .iter()
+                .any(|item| matches!(item, Item::At {name, ..} if name == "supports"));
+        let mut previous = None;
+        for item in items {
             match item {
                 Item::Declaration(declaration) => {
                     self.result.declarations += 1;
-                    self.check_declaration(declaration, earlier, frame);
+                    self.check_declaration(declaration, previous, &bases, frame);
+                    bases.observe(declaration);
                 }
                 Item::Invalid { location, input } => {
                     if syntax::is_star_hack(input) {
@@ -118,14 +188,25 @@ impl Scanner<'_> {
                     for feature in features {
                         self.check_feature(feature, *location, frame.guard, None);
                     }
-                    self.walk(
+                    let child_bases = self.walk(
                         children,
                         Frame {
                             top_level: false,
                             selector: Some(selector),
-                            guard: frame.guard,
+                            guard: frame.guard.map(|mut guard| {
+                                if frame.selector.is_some() {
+                                    guard.earlier_rules = None;
+                                }
+                                guard
+                            }),
                         },
                     );
+                    if collect_rules {
+                        let prior = prior_rules.entry(*selector).or_insert_with(Bases::default);
+                        for (property, declaration) in child_bases.0 {
+                            prior.record(property, declaration);
+                        }
+                    }
                     self.check_layout(children);
                 }
                 Item::At {
@@ -142,19 +223,13 @@ impl Scanner<'_> {
                     }
                     if let Some(children) = children {
                         let guard = if name == "supports" {
-                            let earlier_rules = if frame.guard.is_none() && frame.selector.is_none()
-                            {
-                                earlier
-                            } else {
-                                &[]
-                            };
                             Some(Guard {
                                 condition: prelude,
-                                earlier_rules,
+                                earlier_rules: collect_rules.then_some(&prior_rules),
                             })
                         } else {
                             frame.guard.map(|guard| Guard {
-                                earlier_rules: &[],
+                                earlier_rules: None,
                                 ..guard
                             })
                         };
@@ -172,8 +247,10 @@ impl Scanner<'_> {
                     }
                 }
             }
+            previous = as_declaration(item);
             can_import &= matches!(item, Item::At { name, children: None, .. } if name == "layer" || name == "import");
         }
+        bases
     }
 
     fn check_import(
@@ -205,7 +282,8 @@ impl Scanner<'_> {
     fn check_declaration(
         &mut self,
         declaration: &Declaration<'_>,
-        earlier: &[Item<'_>],
+        previous: Option<&Declaration<'_>>,
+        bases: &Bases<'_, '_>,
         frame: Frame<'_, '_>,
     ) {
         if declaration.name.starts_with("--") {
@@ -237,7 +315,7 @@ impl Scanner<'_> {
                 frame.guard,
                 Some(DeclarationContext {
                     declaration,
-                    earlier,
+                    base: bases.0.get(name.as_str()).copied(),
                     selector: frame.selector,
                 }),
             );
@@ -280,8 +358,8 @@ impl Scanner<'_> {
                 "Check reading order and keyboard navigation after visual reordering.",
             );
         }
-        if let Some(previous) = earlier.last().and_then(as_declaration).filter(|previous| {
-            previous.important == declaration.important
+        if let Some(previous) = previous.filter(|previous| {
+            (!previous.important || declaration.important)
                 && shorthand_sets(&name, &previous.name.to_ascii_lowercase())
         }) {
             self.warn(
@@ -374,9 +452,11 @@ impl Scanner<'_> {
             if !context.is_some_and(|context| self.has_guarded_fallback(context, guard)) {
                 self.gap(Some(location), format!("{}: {reason}. No supported base declaration was established for this feature query.", feature.name));
             }
-        } else if !context
-            .is_some_and(|context| self.has_fallback(context.declaration, context.earlier))
-        {
+        } else if !context.is_some_and(|context| {
+            context
+                .base
+                .is_some_and(|base| self.has_fallback(context.declaration, base))
+        }) {
             self.finding(
                 location,
                 catalog::TARGET,
@@ -407,60 +487,27 @@ impl Scanner<'_> {
         }
         guard
             .earlier_rules
-            .iter()
-            .rev()
-            .find_map(|rule| match rule {
-                Item::Style {
-                    selector: candidate,
-                    children,
-                    ..
-                } if *candidate == selector => Some(children),
-                _ => None,
-            })
-            .is_some_and(|children| self.has_fallback(context.declaration, children))
+            .and_then(|rules| rules.get(selector))
+            .and_then(|bases| bases.0.get(property.as_str()))
+            .is_some_and(|candidate| self.has_fallback(context.declaration, candidate))
     }
 
-    fn has_fallback(&self, current: &Declaration<'_>, earlier: &[Item<'_>]) -> bool {
-        let name = current.name.to_ascii_lowercase();
-        if !matches!(
-            name.as_str(),
-            "display"
-                | "color"
-                | "background-color"
-                | "border-color"
-                | "width"
-                | "height"
-                | "min-width"
-                | "min-height"
-                | "max-width"
-                | "max-height"
-                | "content-visibility"
-        ) {
+    fn has_fallback(&self, current: &Declaration<'_>, candidate: &Declaration<'_>) -> bool {
+        if candidate.important != current.important
+            || !candidate.name.eq_ignore_ascii_case(&current.name)
+        {
             return false;
         }
-        earlier
-            .iter()
-            .rev()
-            .filter_map(as_declaration)
-            .find(|candidate| {
-                let candidate_name = candidate.name.to_ascii_lowercase();
-                candidate_name == name
-                    || candidate_name == "all"
-                    || shorthand_sets(&candidate_name, &name)
-            })
-            .is_some_and(|candidate| {
-                let tokens = syntax::direct_tokens(candidate.value);
-                candidate.name.eq_ignore_ascii_case(&name)
-                    && candidate.important == current.important
-                    && is_fallback_value(&name, &tokens)
-                    && declaration_features(&name, &tokens, candidate.value)
-                        .iter()
-                        .all(|id| {
-                            self.data.get(*id).is_some_and(|feature| {
-                                matches!(self.policy.support(feature), Support::Supported)
-                            })
-                        })
-            })
+        let name = current.name.to_ascii_lowercase();
+        let tokens = syntax::direct_tokens(candidate.value);
+        is_fallback_value(&name, &tokens)
+            && declaration_features(&name, &tokens, candidate.value)
+                .iter()
+                .all(|id| {
+                    self.data.get(*id).is_some_and(|feature| {
+                        matches!(self.policy.support(feature), Support::Supported)
+                    })
+                })
     }
 
     fn warn(&mut self, location: Location, rule: &'static str, message: impl Into<String>) {
@@ -504,7 +551,7 @@ impl Scanner<'_> {
 #[derive(Clone, Copy)]
 struct DeclarationContext<'a, 'css> {
     declaration: &'a Declaration<'css>,
-    earlier: &'a [Item<'css>],
+    base: Option<&'a Declaration<'css>>,
     selector: Option<&'css str>,
 }
 

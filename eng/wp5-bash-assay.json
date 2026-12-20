@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "profile": "bash-automation",
+  "sources": ["qualify-wp5.sh"],
+  "testInputs": ["wp5-core-adapters.mjs", "wp5-receipt-contract.mjs", ".jsassay.json"],
+  "requiredCommands": [
+    ["bash", "-n", "qualify-wp5.sh"],
+    ["shellcheck", "qualify-wp5.sh"],
+    ["node", "--check", "wp5-core-adapters.mjs"]
+  ]
+}
